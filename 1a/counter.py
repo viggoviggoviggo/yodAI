@@ -3,8 +3,8 @@ from flask import Flask, jsonify
 
 conn = openstack.connect(cloud='xerces')
 
-CONTAINER  = capybara-container
-OBJECT_NAME = nbrvisitors.txt
+CONTAINER  = "capybara-container"
+OBJECT_NAME = "nbrvisitors.txt"
 
 app = Flask(__name__)
 
