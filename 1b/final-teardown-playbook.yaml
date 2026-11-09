@@ -1,0 +1,87 @@
+- name: Delete VM with network and router
+  hosts: localhost
+  connection: local
+  gather_facts: no
+  collections:
+    - openstack.cloud
+  vars:
+    cloud_name: xerces
+    external_network: internet
+    private_net_name: simple-demo-net
+    private_subnet_name: simple-demo-subnet
+    router_name: simple-demo-router
+    cidr: 192.168.100.0/24
+    vm_names:
+      - simple-demo-vm-1
+      - simple-demo-vm-2
+    vm_image: capybara 1a
+    vm_flavor: c2m1
+    vm_key_name: FRTN90-key
+    security_group_name: ssh-security-group 
+
+  tasks:
+    - name: Get VM info
+      openstack.cloud.server_info:
+        cloud: "{{ cloud_name }}"
+        name: "{{ item }}"
+      loop: "{{ vm_names }}"
+      register: vm_info
+    - name: Delete VM and IPs
+      openstack.cloud.server:
+        cloud: "{{ cloud_name }}"
+        state: absent
+        name: "{{ vm_name }}"
+        image: "{{ vm_image }}"
+        flavor: "{{ vm_flavor }}"
+        key_name: "{{ vm_key_name }}"
+        network: "{{ private_net_name }}"
+        delete_ips: true 
+        security_groups: 
+          - default 
+          - "{{ security_group_name }}"
+        wait: yes
+        timeout: 300
+      loop: "{{ vm_names }}"
+    - name: Remove a security group
+      openstack.cloud.security_group:
+        cloud: "{{ cloud_name }}"
+        name: "{{ security_group_name }}"
+        state: absent
+        security_group_rules: 
+          - direction: ingress
+            protocol: tcp
+            port_range_min: 22
+            port_range_max: 22
+            remote_ip_prefix: "0.0.0.0/0"
+          - direction: ingress
+            protocol: tcp
+            port_range_min: 5000
+            port_range_max: 5000
+            remote_ip_prefix: "0.0.0.0/0"
+    - name: Delete router
+      openstack.cloud.router:
+        cloud: "{{ cloud_name }}"
+        name: "{{ router_name }}" 
+        network: "{{ external_network }}"
+        interfaces:
+          - "{{ private_subnet_name }}" 
+        state: absent
+    - name: Delete private subnet 
+      openstack.cloud.subnet:
+        cloud: "{{ cloud_name }}"
+        name: "{{ private_subnet_name }}" 
+        network_name: "{{ private_net_name }}" 
+        cidr: "{{ cidr }}"
+        ip_version: 4
+        state: absent
+    - name: Delete private network
+      openstack.cloud.network:
+        cloud: "{{ cloud_name }}" 
+        name: "{{ private_net_name }}" 
+        state: absent
+    - name: Destroy VM volumes
+      openstack.cloud.volume:
+        cloud: "{{ cloud_name }}"
+        name: "{{ item.id }}"
+        state: absent
+      loop: "{{ vm_info.results | map(attribute='servers') | flatten | map(attribute='attached_volumes') | flatten }}"
