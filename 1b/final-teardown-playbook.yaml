@@ -30,7 +30,7 @@
       openstack.cloud.server:
         cloud: "{{ cloud_name }}"
         state: absent
-        name: "{{ vm_name }}"
+        name: "{{ item }}"
         image: "{{ vm_image }}"
         flavor: "{{ vm_flavor }}"
         key_name: "{{ vm_key_name }}"
