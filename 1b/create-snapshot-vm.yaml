@@ -1,0 +1,21 @@
+- name: creating VM from image snapshot
+  hosts: localhost
+  gather_facts: no
+  collections:
+    - openstack.cloud
+  tasks:
+    - name: Launch a VM
+      openstack.cloud.server:
+        cloud: xerces
+        state: present
+        name: demo-vm-snapshot
+        image: capybara 1a
+        terminate_volume: true
+        flavor: c2m1
+        key_name: FRTN90-key
+        network: Capybara network
+        auto_ip: false 
+        security_groups:
+          - default
+        wait: yes
+        timeout: 300
