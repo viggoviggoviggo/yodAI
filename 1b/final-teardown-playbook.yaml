@@ -62,17 +62,11 @@
       openstack.cloud.router:
         cloud: "{{ cloud_name }}"
         name: "{{ router_name }}" 
-        network: "{{ external_network }}"
-        interfaces:
-          - "{{ private_subnet_name }}" 
         state: absent
     - name: Delete private subnet 
       openstack.cloud.subnet:
         cloud: "{{ cloud_name }}"
-        name: "{{ private_subnet_name }}" 
-        network_name: "{{ private_net_name }}" 
-        cidr: "{{ cidr }}"
-        ip_version: 4
+        name: "{{ private_subnet_name }}"
         state: absent
     - name: Delete private network
       openstack.cloud.network:
