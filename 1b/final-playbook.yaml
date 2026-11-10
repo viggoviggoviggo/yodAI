@@ -75,5 +75,5 @@
         userdata: |
           #cloud-config
           runcmd:
-          - . /.venv/bin/activate && nohup python3 counter.py &
-        loop: "{{ vm_names }}"
+          - cd /home/ubuntu && . /home/ubuntu/.venv/bin/activate && nohup python3 counter.py &
+      loop: "{{ vm_names }}"
