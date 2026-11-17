@@ -6,5 +6,13 @@ spec: # Describe the Pod's desired state.
   containers:
     - name: private-reg-container # Name of this container.
       image: gitlab.control.lth.se:5050/regler/frtn90/2026/agroup69/2/visitor_counter2  # The private image's full registry path and tag.
+      volumeMounts:               # Mounts volumes into the container filesystem
+        - name: clouds-config       # References the volume named 'clouds-config'
+          mountPath: /etc/openstack # Path inside the container where the volume will be mounted
+          readOnly: true            # Mount the volume as read-only, so the container cannot modify it
   imagePullSecrets:
     - name: gitlab-registry-credentials # Secret Kubernetes uses to authenticate when pulling images.
+  volumes:                      # Defines the volumes that can be mound3ted by containers
+    - name: clouds-config         # Volume name referenced in volumeMounts
+      secret:                     # The volume source is a Kubernetes Secret
+        secretName: clouds-yaml   # Name of the Secret that provides the volume's content
