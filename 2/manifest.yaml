@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Pod # Create a Pod.
+metadata:
+  name: private-reg # Name of this Pod.
+spec: # Describe the Pod's desired state.
+  containers:
+    - name: private-reg-container # Name of this container.
+      image: gitlab.control.lth.se:5050/regler/frtn90/2026/agroup69/2/visitor_counter2  # The private image's full registry path and tag.
+  imagePullSecrets:
+    - name: gitlab-registry-credentials # Secret Kubernetes uses to authenticate when pulling images.
