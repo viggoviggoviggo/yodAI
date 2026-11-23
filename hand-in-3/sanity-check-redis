@@ -1,0 +1,7 @@
+# See pod & service
+kubectl -n webapp-mq get pods,services | grep redis
+
+# Quick TCP check from your machine
+kubectl -n webapp-mq port-forward service/redis 6379:6379
+# (in another terminal)
+nc -vz localhost 6379

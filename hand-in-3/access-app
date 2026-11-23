@@ -1,0 +1,14 @@
+kubectl -n webapp-mq port-forward service/nginx-frontend 8080:80
+
+# Enqueue work
+curl -X POST http://localhost:8080/api/submit   -H 'Content-Type: application/json'   -d '{"value":"hello"}'
+
+# Read stats
+curl http://localhost:8080/api/stats
+
+# Check the app logic service
+# Do a port-forward to the app logic
+kubectl -n webapp-mq port-forward service/app 5000:5000
+
+# Make a curl call
+curl http://localhost:5000

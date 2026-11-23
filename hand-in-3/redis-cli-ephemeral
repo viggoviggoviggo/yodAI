@@ -1,0 +1,8 @@
+# Start a temporary client in the same namespace
+kubectl -n webapp-mq run redis-cli --rm -it --image=redis:7 -- bash
+
+# Inside the pod:
+redis-cli -h redis -p 6379 PING
+redis-cli -h redis GET total_processed
+redis-cli -h redis GET last_value
+redis-cli -h redis LRANGE recent_values 0 9
