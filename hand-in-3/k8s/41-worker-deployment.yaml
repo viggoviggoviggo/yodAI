@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: worker
-        image: python:3.11-slim
+        image: gitlab.control.lth.se:5050/regler/frtn90/2026/agroup69/worker
         env:
         - name: RABBIT_HOST
           value: rabbitmq
@@ -31,8 +31,10 @@ spec:
         command: ["/bin/sh","-c"]
         args:
         - |
-          pip install --no-cache-dir pika redis &&           python /opt/worker/worker.py
+          python /opt/worker/worker.py
       volumes:
       - name: worker-code
         configMap:
           name: worker-code
+      imagePullSecrets:
+        - name: gitlab-registry-credentials

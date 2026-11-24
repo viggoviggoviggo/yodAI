@@ -42,4 +42,7 @@ spec:
   - port: 80
     targetPort: 80
     name: http
-  type: ClusterIP
+  - port: 5000
+    targetPort: 5000
+    nodePort: 30079
+  type: NodePort

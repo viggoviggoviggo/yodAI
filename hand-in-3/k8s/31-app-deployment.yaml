@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: app
-        image: python:3.11-slim
+        image: gitlab.control.lth.se:5050/regler/frtn90/2026/agroup69/app
         env:
         - name: RABBIT_HOST
           value: rabbitmq
@@ -34,12 +34,13 @@ spec:
         args:
         - >
           ulimit -n 65535 &&
-          pip install --no-cache-dir flask pika redis &&
           python /opt/app/app.py
       volumes:
       - name: app-code
         configMap:
           name: app-code
+      imagePullSecrets:
+        - name: gitlab-registry-credentials # Secret Kubernetes uses to authenticate when pulling images.
 ---
 apiVersion: v1
 kind: Service
