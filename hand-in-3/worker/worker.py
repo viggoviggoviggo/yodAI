@@ -2,10 +2,10 @@ import os, json, time, sys
 import pika
 import redis
 
-RABBIT_HOST = os.getenv("RABBIT_HOST", "rabbitmq")
-RABBIT_USER = os.getenv("RABBIT_USER", "appuser")
-RABBIT_PASS = os.getenv("RABBIT_PASS", "appsecret")
-REDIS_HOST  = os.getenv("REDIS_HOST", "redis")
+RABBIT_HOST = os.getenv("RABBIT_HOST")
+RABBIT_USER = os.getenv("RABBIT_USER")
+RABBIT_PASS = os.getenv("RABBIT_PASS")
+REDIS_HOST  = os.getenv("REDIS_HOST")
 
 r = redis.Redis(host=REDIS_HOST, port=6379, decode_responses=True)
 
