@@ -49,7 +49,7 @@ def stats():
 
 @app.route("/", methods=["GET"])
 def root():
-  return jsonify({"ok": True, "msg": "NGINX -> App -> MQ -> Worker -> Redis demo"})
+  return jsonify({"ok": True, "msg": "NGINX -> App -> MQ -> Worker -> Redis demo HELLOOOOOO"})
 
 if __name__ == "__main__":
   # Run the Flask app without the reloader (avoids fsnotify/inotify issues)
