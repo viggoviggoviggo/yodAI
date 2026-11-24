@@ -16,15 +16,20 @@ spec:
       containers:
       - name: app
         image: gitlab.control.lth.se:5050/regler/frtn90/2026/agroup69/app
+        envFrom:
+        - configMapRef:
+            name: app-config
         env:
-        - name: RABBIT_HOST
-          value: rabbitmq
-        - name: RABBIT_USER
-          value: appuser
-        - name: RABBIT_PASS
-          value: appsecret
-        - name: REDIS_HOST
-          value: redis
+          - name: RABBITMQ_DEFAULT_USER
+          valueFrom:
+            secretKeyRef:
+              name: rabbitmq-credentials
+              key: RABBIT_USER
+          - name: RABBITMQ_DEFAULT_PASS
+          valueFrom:
+            secretKeyRef:
+              name: rabbitmq-credentials
+              key: RABBIT_PASS
         ports:
         - containerPort: 5000
         volumeMounts:
