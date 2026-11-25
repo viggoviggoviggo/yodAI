@@ -20,12 +20,12 @@ spec:
         - configMapRef:
             name: app-config
         env:
-        - name: RABBITMQ_DEFAULT_USER
+        - name: RABBITMQ_USER
           valueFrom:
             secretKeyRef:
               name: rabbitmq-credentials
               key: RABBIT_USER
-        - name: RABBITMQ_DEFAULT_PASS
+        - name: RABBITMQ_PASS
           valueFrom:
             secretKeyRef:
               name: rabbitmq-credentials
