@@ -3,10 +3,16 @@ from flask import Flask, request, jsonify
 import pika
 import redis
 
-RABBIT_HOST = os.getenv("RABBIT_HOST")
-RABBIT_USER = os.getenv("RABBIT_USER")
-RABBIT_PASS = os.getenv("RABBIT_PASS")
-REDIS_HOST  = os.getenv("REDIS_HOST")
+def require_env_var(name):
+    value = os.environ.get(name)
+    if not value:
+        sys.exit(f"Missing required environment variable: {name}")
+    return value
+
+RABBIT_HOST = require_env_var("RABBIT_HOST")
+RABBIT_USER = require_env_var("RABBIT_USER")
+RABBIT_PASS = require_env_var("RABBIT_PASS")
+REDIS_HOST  = require_env_var("REDIS_HOST")
 
 app = Flask(__name__)
 
