@@ -20,30 +20,18 @@ spec:
         - configMapRef:
             name: app-config
         env:
-        - name: RABBITMQ_USER
+        - name: RABBIT_USER
           valueFrom:
             secretKeyRef:
               name: rabbitmq-credentials
               key: RABBIT_USER
-        - name: RABBITMQ_PASS
+        - name: RABBIT_PASS
           valueFrom:
             secretKeyRef:
               name: rabbitmq-credentials
               key: RABBIT_PASS
         ports:
         - containerPort: 5000
-        volumeMounts:
-        - name: app-code
-          mountPath: /opt/app
-        command: ["/bin/sh","-lc"]
-        args:
-        - >
-          ulimit -n 65535 &&
-          python /opt/app/app.py
-      volumes:
-      - name: app-code
-        configMap:
-          name: app-code
       imagePullSecrets:
         - name: gitlab-registry-credentials # Secret Kubernetes uses to authenticate when pulling images.
 ---

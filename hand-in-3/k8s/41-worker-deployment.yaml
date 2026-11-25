@@ -20,26 +20,15 @@ spec:
         - configMapRef:
             name: app-config
         env:
-        - name: RABBITMQ_DEFAULT_USER
+        - name: RABBIT_DEFAULT_USER
           valueFrom:
             secretKeyRef:
               name: rabbitmq-credentials
               key: RABBIT_USER
-        - name: RABBITMQ_DEFAULT_PASS
+        - name: RABBIT_DEFAULT_PASS
           valueFrom:
             secretKeyRef:
               name: rabbitmq-credentials
               key: RABBIT_PASS
-        volumeMounts:
-        - name: worker-code
-          mountPath: /opt/worker
-        command: ["/bin/sh","-c"]
-        args:
-        - |
-          python /opt/worker/worker.py
-      volumes:
-      - name: worker-code
-        configMap:
-          name: worker-code
       imagePullSecrets:
         - name: gitlab-registry-credentials
