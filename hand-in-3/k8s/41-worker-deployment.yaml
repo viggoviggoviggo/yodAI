@@ -18,7 +18,7 @@ spec:
         image: gitlab.control.lth.se:5050/regler/frtn90/2026/agroup69/worker
         envFrom:
         - configMapRef:
-          name: app-config
+            name: app-config
         env:
         - name: RABBITMQ_DEFAULT_USER
           valueFrom:
