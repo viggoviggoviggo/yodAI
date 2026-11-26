@@ -1,14 +1,15 @@
 1. Which parts of the flow are handled as part of a POST /api/submit HTTP request, and which parts continue asynchronously after the client receives a response?
 
-A: 
+A: POST: Remote proxy -> app -> Rabbit MQ -> response
+   Async: Worker -> Redis 
 
 2. What happens to submitted values if the worker is down for a minute? What if RabbitMQ restarts?
 
-A:
+A: Nothing if worker down, stays in queue (unless maybe down while consuming from queue? Hmmm? (cat question gif)). If RabbitMQ restarts all submitted values are gone since we don't use persistent storage in this lab 
 
 3. You exposed the frontend with a NodePort on the bastion. Why would an Ingress be preferred in production?
 
-A:
+A: Ingress acts as door manager. Nodeport acts as hole in the wall. If you move the content on the other side of the wall, the door manager could point you in the right direction, but a hole in the wall does nothing.Basically, exposing nodeport is bad if IP or port changes, while Ingress controller helps the user on the other side find their way.  
 
 4. Where do the credentials live now, and who can read them?
 
@@ -16,4 +17,4 @@ A: secret and configMap, anyone with access to the namespace they are a part of.
 
 5. What does Kubernetes do, step by step, during a rolling update, and how does it decide that a new pod is ready?
 
-A: ack.
+A: Pods are gradually updated while old ones get terminated. It decides that a new pod is ready when it responds well to a probe
