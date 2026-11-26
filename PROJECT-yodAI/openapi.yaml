@@ -1,52 +1,79 @@
 openapi: 3.0.0
 info:
-  title: Example API
+  title: Yoda Fortune Teller API
   version: "1.0"
+
 paths:
-  /demo:
-    get:
-      summary: Get greeting
-      operationId: api.demo_get
-      responses:
-        '200':
-          description: A greeting message
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-    put:
-      summary: Update greeting
-      operationId: api.demo_put
+  /api/prophecy:
+    post:
+      summary: Request a new prophecy
+      operationId: api.create_prophecy
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
+              required: [about, location, days_from_now]
               properties:
-                message:
+                about:
                   type: string
+                location:
+                  type: string
+                days_from_now:
+                  type: integer
+                  minimum: 0
       responses:
-        '200':
-          description: Updated successfully
+        '202':
+          description: Job queued
           content:
             application/json:
               schema:
                 type: object
                 properties:
+                  id:
+                    type: string
                   status:
                     type: string
         '400':
           description: Invalid input
-    delete:
-      summary: Delete greeting
-      operationId: api.demo_delete
+
+  /api/prophecy/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Get a prophecy by id
+      operationId: api.get_prophecy
       responses:
         '200':
-          description: Deleted successfully
+          description: The prophecy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  status:
+                    type: string
+                  headline:
+                    type: string
+                    nullable: true
+                  story:
+                    type: string
+                    nullable: true
+        '404':
+          description: Prophecy not found
+    delete:
+      summary: Delete a prophecy by id
+      operationId: api.delete_prophecy
+      responses:
+        '200':
+          description: Deleted
           content:
             application/json:
               schema:
@@ -54,4 +81,49 @@ paths:
                 properties:
                   status:
                     type: string
+        '404':
+          description: Prophecy not found
 
+  /api/prophecies:
+    get:
+      summary: Get recent prophecies
+      operationId: api.list_prophecies
+      responses:
+        '200':
+          description: List of recent prophecies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    status:
+                      type: string
+                    about:
+                      type: string
+                    location:
+                      type: string
+                    days_from_now:
+                      type: integer
+                    headline:
+                      type: string
+                      nullable: true
+                    story:
+                      type: string
+                      nullable: true
+
+  /api/stats:
+    get:
+      summary: Get statistics
+      operationId: api.stats
+      responses:
+        '200':
+          description: Statistics from Redis
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
