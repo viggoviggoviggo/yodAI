@@ -1,0 +1,19 @@
+1. Which parts of the flow are handled as part of a POST /api/submit HTTP request, and which parts continue asynchronously after the client receives a response?
+
+A: 
+
+2. What happens to submitted values if the worker is down for a minute? What if RabbitMQ restarts?
+
+A:
+
+3. You exposed the frontend with a NodePort on the bastion. Why would an Ingress be preferred in production?
+
+A:
+
+4. Where do the credentials live now, and who can read them?
+
+A: secret and configMap, anyone with access to the namespace they are a part of.
+
+5. What does Kubernetes do, step by step, during a rolling update, and how does it decide that a new pod is ready?
+
+A: ack.
