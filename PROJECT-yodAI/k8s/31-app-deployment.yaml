@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+  namespace: webapp-mq
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: app
+  template:
+    metadata:
+      labels:
+        app: app
+    spec:
+      containers:
+      - name: app
+        image: gitlab.control.lth.se:5050/regler/frtn90/2026/agroup69/app
+        envFrom:
+        - configMapRef:
+            name: app-config
+        env:
+        - name: RABBIT_USER
+          valueFrom:
+            secretKeyRef:
+              name: rabbitmq-credentials
+              key: RABBIT_USER
+        - name: RABBIT_PASS
+          valueFrom:
+            secretKeyRef:
+              name: rabbitmq-credentials
+              key: RABBIT_PASS
+        ports:
+        - containerPort: 5000
+      imagePullSecrets:
+        - name: gitlab-registry-credentials # Secret Kubernetes uses to authenticate when pulling images.
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app
+  namespace: webapp-mq
+spec:
+  selector:
+    app: app
+  ports:
+  - name: http
+    port: 5000
+    targetPort: 5000
