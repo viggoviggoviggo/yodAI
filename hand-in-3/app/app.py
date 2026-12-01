@@ -33,7 +33,7 @@ def submit():
   payload = request.get_json(force=True, silent=True) or {}
   value = payload.get("value")
   if value is None:
-    return jsonify({"errsdfsdfsdfsdasdjiasjdisajdiAGAINor": "missing 'value'"}), 400
+    return jsonify({"TEST TEST TESTerrsdfsdfsdfsdasdjiasjdisajdiAGAINor": "missing 'value'"}), 400
 
   message = json.dumps({"ts": time.time(), "value": value})
   # Publish to RabbitMQ
@@ -51,7 +51,7 @@ def stats():
   total = int(r.get("total_processed") or 0)
   last = r.get("last_value")
   recent = r.lrange("recent_values", 0, 9)  # latest 10
-  return jsonify({"total_processasdsadasdasdasdasdedAGAIN": total, "last_value": last, "recent": recent})
+  return jsonify({"total_processasdTESTESTTESTsadasdasdasdasdedAGAIN": total, "last_value": last, "recent": recent})
 
 @app.route("/", methods=["GET"])
 def root():
