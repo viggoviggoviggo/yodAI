@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Fortune Teller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-1: #0d1f1a;
+    --bg-2: #14302a;
+    --card: #1b3d34;
+    --ink: #e8f1ec;
+    --ink-soft: #a9c2b7;
+    --accent: #7fd1a8;
+    --accent-ink: #0c241c;
+    --bubble: #eef5f0;
+    --bubble-ink: #16302a;
+    --radius: 20px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; margin: 0; }
+
+  body {
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(127,209,168,.10), transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(40,120,90,.25), transparent 55%),
+      linear-gradient(160deg, var(--bg-1), var(--bg-2));
+    background-attachment: fixed;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  header { text-align: center; }
+  header h1 {
+    margin: 0;
+    font-weight: 600;
+    font-size: clamp(1.6rem, 4vw, 2.3rem);
+    letter-spacing: -.01em;
+    color: var(--accent);
+  }
+  header p { margin: 6px 0 0; color: var(--ink-soft); font-size: 1rem; }
+
+  /* Stage: character + bubble */
+  .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+    background: rgba(27,61,52,.55);
+    border: 1px solid rgba(127,209,168,.18);
+    border-radius: var(--radius);
+    padding: 28px 24px 24px;
+  }
+
+  .teller-wrap { display: flex; justify-content: center; }
+
+  .teller {
+    width: 100%;
+    max-width: 320px;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 12px 24px rgba(0,0,0,.35));
+    transition: transform .3s ease;
+  }
+  .teller.talking { animation: sway 1.2s ease-in-out infinite; }
+  .teller.thinking { animation: sway 2.4s ease-in-out infinite; opacity: .92; }
+
+  @keyframes sway {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-4px); }
+  }
+
+  /* Placeholder if PNGs are not found yet */
+  .teller-fallback {
+    width: 100%; max-width: 320px; aspect-ratio: 1/1;
+    display: none; place-items: center;
+    font-size: 5rem; border-radius: 50%;
+    background: radial-gradient(circle, #2b6a55, #163a30);
+    border: 2px dashed rgba(127,209,168,.4);
+  }
+
+  /* Chat bubble */
+  .bubble {
+    position: relative;
+    order: -1;               /* bubble sits above the character */
+    width: 100%;
+    max-width: 680px;
+    background: var(--bubble);
+    color: var(--bubble-ink);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+    line-height: 1.6;
+    min-height: 120px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  /* tail pointing down toward the character */
+  .bubble::before {
+    content: "";
+    position: absolute;
+    left: 50%; bottom: -14px;
+    transform: translateX(-50%);
+    border: 14px solid transparent;
+    border-top-color: var(--bubble);
+    border-bottom: 0;
+  }
+  .bubble .placeholder { color: #6b8a7d; font-style: italic; }
+
+  .dots span {
+    display: inline-block; width: 8px; height: 8px; margin: 0 3px;
+    border-radius: 50%; background: #6fa58c;
+    animation: blink 1.2s infinite ease-in-out;
+  }
+  .dots span:nth-child(2) { animation-delay: .2s; }
+  .dots span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+
+  /* Input */
+  form {
+    display: flex; gap: 12px;
+    background: rgba(27,61,52,.55);
+    border: 1px solid rgba(127,209,168,.18);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+  textarea {
+    flex: 1;
+    resize: none;
+    font: inherit;
+    font-size: 1.05rem;
+    color: var(--ink);
+    background: rgba(8,22,18,.6);
+    border: 1px solid rgba(169,194,183,.25);
+    border-radius: 14px;
+    padding: 12px 14px;
+    min-height: 52px;
+    max-height: 140px;
+  }
+  textarea::placeholder { color: #7f9d91; }
+  textarea:focus, button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  button {
+    font: inherit;
+    font-size: 1.05rem;
+    cursor: pointer;
+    border: 0;
+    border-radius: 14px;
+    padding: 0 24px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+    transition: filter .2s, transform .1s;
+  }
+  button:hover:not(:disabled) { filter: brightness(1.07); }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* Mobile: stack, tail points up */
+  @media (max-width: 680px) {
+    .stage { padding: 18px; gap: 26px; }
+    .teller, .teller-fallback { max-width: 220px; }
+    form { flex-direction: column; }
+    button { padding: 14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .teller.talking, .teller.thinking, .dots span { animation: none; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <h1>✦ YodAI ✦</h1>
+    <p>Ask your question and the master shall answer.</p>
+  </header>
+
+  <section class="stage">
+    <div class="teller-wrap">
+      <img id="teller" class="teller" alt="The fortune teller" src="">
+      <div id="tellerFallback" class="teller-fallback" aria-hidden="true">🔮</div>
+    </div>
+    <div id="bubble" class="bubble" role="status" aria-live="polite">
+      <span class="placeholder">Closer come, young one… wish to know, what do you?</span>
+    </div>
+  </section>
+
+  <form id="form" autocomplete="off">
+    <textarea id="input" rows="1" maxlength="500"
+      placeholder="Will I find happiness? What does the future hold?"
+      aria-label="Your question"></textarea>
+    <button id="send" type="submit">Ask the master</button>
+  </form>
+</main>
+
+<script>
+/* ================== CONFIG — edit these ================== */
+const CONFIG = {
+  // The two PNGs: mouth closed (idle) and mouth open (talking)
+  IMAGE_CLOSED: "yodAI_closed.png",
+  IMAGE_OPEN:   "yodAI_open.png",
+
+  // Your backend endpoint. It receives POST {"message": "..."} as JSON
+  // and should return JSON like {"reply": "The text from the AI model"}.
+  API_URL: "/api/fortune",
+
+  // Set to true to test the UI without a backend (uses canned replies).
+  DEMO_MODE: true,
+
+  MOUTH_SWAP_MS: 160,   // how fast the two images alternate while talking
+  CHAR_DELAY_MS: 32     // typewriter speed
+};
+/* ========================================================== */
+
+const teller   = document.getElementById("teller");
+const fallback = document.getElementById("tellerFallback");
+const bubble   = document.getElementById("bubble");
+const form     = document.getElementById("form");
+const input    = document.getElementById("input");
+const sendBtn  = document.getElementById("send");
+
+// Preload both images and show a placeholder if they're missing
+[CONFIG.IMAGE_CLOSED, CONFIG.IMAGE_OPEN].forEach(src => { new Image().src = src; });
+teller.src = CONFIG.IMAGE_CLOSED;
+teller.addEventListener("error", () => {
+  teller.style.display = "none";
+  fallback.style.display = "grid";
+});
+
+let mouthTimer = null;
+let typingToken = 0;
+
+function startTalkingAnimation() {
+  stopTalkingAnimation();
+  teller.classList.remove("thinking");
+  teller.classList.add("talking");
+  let open = false;
+  mouthTimer = setInterval(() => {
+    open = !open;
+    teller.src = open ? CONFIG.IMAGE_OPEN : CONFIG.IMAGE_CLOSED;
+  }, CONFIG.MOUTH_SWAP_MS);
+}
+
+function stopTalkingAnimation() {
+  clearInterval(mouthTimer);
+  mouthTimer = null;
+  teller.classList.remove("talking");
+  teller.src = CONFIG.IMAGE_CLOSED;
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// Types the reply into the bubble while the mouth animates
+async function speak(text) {
+  const token = ++typingToken;
+  bubble.textContent = "";
+  startTalkingAnimation();
+  for (const ch of text) {
+    if (token !== typingToken) return;          // a newer reply took over
+    bubble.textContent += ch;
+    // brief pause on punctuation feels more natural
+    await sleep(/[.,!?…]/.test(ch) ? CONFIG.CHAR_DELAY_MS * 5 : CONFIG.CHAR_DELAY_MS);
+  }
+  if (token === typingToken) stopTalkingAnimation();
+}
+
+function showThinking() {
+  typingToken++;
+  stopTalkingAnimation();
+  teller.classList.add("thinking");
+  bubble.innerHTML = '<span class="dots" aria-label="Thinking"><span></span><span></span><span></span></span>';
+}
+
+// ---- Talk to your AI backend here ----
+async function getFortune(message) {
+  if (CONFIG.DEMO_MODE) {
+    await sleep(1200);
+    const replies = [
+      "The mists part, and I see a new path opening before you. Be patient; the sweetest fruit ripens last.",
+      "A letter, or perhaps a message, will arrive soon. It will bring news you have long awaited.",
+      "I sense a choice waiting for you. Trust the quiet voice within; it has not led you astray yet.",
+      "The cards whisper of change. Do not fear it, for it carries more gifts than burdens."
+    ];
+    return replies[Math.floor(Math.random() * replies.length)];
+  }
+  const res = await fetch(CONFIG.API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message })
+  });
+  if (!res.ok) throw new Error("Request failed: " + res.status);
+  const data = await res.json();
+  return data.reply;
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const message = input.value.trim();
+  if (!message) return;
+
+  input.value = "";
+  autoGrow();
+  input.disabled = sendBtn.disabled = true;
+  showThinking();
+
+  try {
+    const reply = await getFortune(message);
+    teller.classList.remove("thinking");
+    await speak(reply);
+  } catch (err) {
+    console.error(err);
+    teller.classList.remove("thinking");
+    await speak("The spirits are silent at the moment. Please try again in a little while.");
+  } finally {
+    input.disabled = sendBtn.disabled = false;
+    input.focus();
+  }
+});
+
+// Enter sends, Shift+Enter adds a new line
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    form.requestSubmit();
+  }
+});
+
+function autoGrow() {
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 140) + "px";
+}
+input.addEventListener("input", autoGrow);
+</script>
+</body>
+</html>
