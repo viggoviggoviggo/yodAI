@@ -1,3 +1,12 @@
+### Shit
 **/*Zone.Identifier
 **/*.swp
+**/.schemathesis/
+**/__pycache__/
+
+### Sensitives
 **/*k3s.yaml*
+**/frtn90-69-openrc.sh
+
+### Tear down kubernetes after course
+**/clean_all.yaml

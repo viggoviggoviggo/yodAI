@@ -19,7 +19,7 @@ flowchart LR;
         frontend[Frontend<br/>nginx with Yoda]
         app[App<br/>Flask]
         rabbit[[RabbitMQ<br> Message bus]]
-        wk[worker]
+        wk[worker <br> LLM]
         redis[(Redis)]
     end
 
@@ -31,7 +31,7 @@ flowchart LR;
     rabbit <-.->|Consume jobs| wk
     wk -->|write result| redis
     app -->|GET: fetch info| redis
-    wk <-->|HTTPS:request<br> HTTPS:response| llm
 
 ```
+
 Solid arrow: sync, dotted arrow: async, cylinder=datastore
