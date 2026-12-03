@@ -14,7 +14,9 @@ RABBIT_USER = require_env_var("RABBIT_USER")
 RABBIT_PASS = require_env_var("RABBIT_PASS")
 REDIS_HOST  = require_env_var("REDIS_HOST")
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder="../frontend", static_url_path="")
+
+# app = Flask(__name__)
 
 def get_rabbit_connection():
   creds = pika.PlainCredentials(RABBIT_USER, RABBIT_PASS)
@@ -31,11 +33,10 @@ def get_redis():
 @app.route("/api/submit", methods=["POST"])
 def submit():
   payload = request.get_json(force=True, silent=True) or {}
-  value = payload.get("value")
-  if value is None:
-    return jsonify({"TEST TEST TESTerrsdfsdfsdfsdasdjiasjdisajdiAGAINor": "missing 'value'"}), 400
+  message = payload.get("message")
+  if message is None:
+    return jsonify({"Error": "missing 'message'"}), 400
 
-  message = json.dumps({"ts": time.time(), "value": value})
   # Publish to RabbitMQ
   conn = get_rabbit_connection()
   ch = conn.channel()
@@ -43,7 +44,7 @@ def submit():
   ch.basic_publish(exchange="", routing_key="jobs", body=message.encode("utf-8"))
   conn.close()
 
-  return jsonify({"status": "queued", "value": value})
+  return jsonify({"status": "queued", "reply": message})
 
 @app.route("/api/stats", methods=["GET"])
 def stats():
@@ -51,11 +52,15 @@ def stats():
   total = int(r.get("total_processed") or 0)
   last = r.get("last_value")
   recent = r.lrange("recent_values", 0, 9)  # latest 10
-  return jsonify({"total_processasdTESTESTTESTsadasdasdasdasdedAGAIN": total, "last_value": last, "recent": recent})
+  return jsonify({"total_processed": total, "last_value": last, "recent": recent})
+
+# @app.route("/", methods=["GET"])
+# def root():
+#   return jsonify({"ok": True, "msg": "NGINX -> App -> MQ -> Worker -> Redis demo will be rolled back"})
 
 @app.route("/", methods=["GET"])
 def root():
-  return jsonify({"ok": True, "msg": "NGINX -> App -> MQ -> Worker -> Redis demo will be rolled back"})
+  return app.send_static_file("index.html")
 
 if __name__ == "__main__":
   # Run the Flask app without the reloader (avoids fsnotify/inotify issues)

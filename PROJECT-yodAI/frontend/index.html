@@ -216,7 +216,6 @@
 </main>
 
 <script>
-/* ================== CONFIG — edit these ================== */
 const CONFIG = {
   // The two PNGs: mouth closed (idle) and mouth open (talking)
   IMAGE_CLOSED: "yodAI_closed.png",
@@ -224,10 +223,10 @@ const CONFIG = {
 
   // Your backend endpoint. It receives POST {"message": "..."} as JSON
   // and should return JSON like {"reply": "The text from the AI model"}.
-  API_URL: "/api/fortune",
+  API_URL: "/api/submit",
 
   // Set to true to test the UI without a backend (uses canned replies).
-  DEMO_MODE: true,
+  DEMO_MODE: false,
 
   MOUTH_SWAP_MS: 160,   // how fast the two images alternate while talking
   CHAR_DELAY_MS: 32     // typewriter speed
@@ -293,7 +292,7 @@ function showThinking() {
   bubble.innerHTML = '<span class="dots" aria-label="Thinking"><span></span><span></span><span></span></span>';
 }
 
-// ---- Talk to your AI backend here ----
+// API CALLS
 async function getFortune(message) {
   if (CONFIG.DEMO_MODE) {
     await sleep(1200);
