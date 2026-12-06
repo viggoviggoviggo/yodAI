@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: worker
-  namespace: webapp-mq
+  namespace: yodai
 spec:
   replicas: 1
   selector:

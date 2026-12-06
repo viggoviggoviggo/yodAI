@@ -2,7 +2,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: nginx-conf
-  namespace: webapp-mq
+  namespace: yodai
 data:
   nginx.conf: |
     worker_processes 1;
