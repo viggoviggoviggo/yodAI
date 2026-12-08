@@ -1,6 +1,8 @@
-import os, json, time, sys
+import os, json, time, sys, uuid
 import pika
 import redis
+from huggingface_hub import hf_hub_download
+from llama_cpp import Llama
 
 def require_env_var(name):
     value = os.environ.get(name)
@@ -8,16 +10,37 @@ def require_env_var(name):
         sys.exit(f"Missing required environment variable: {name}")
     return value
 
+# Credentials
 RABBIT_HOST = require_env_var("RABBIT_HOST")
 RABBIT_USER = require_env_var("RABBIT_USER")
 RABBIT_PASS = require_env_var("RABBIT_PASS")
 REDIS_HOST  = require_env_var("REDIS_HOST")
 
-r = redis.Redis(host=REDIS_HOST, port=6379, decode_responses=True)
-
 creds = pika.PlainCredentials(RABBIT_USER, RABBIT_PASS)
 params = pika.ConnectionParameters(host=RABBIT_HOST, credentials=creds, heartbeat=30)
 conn = None
+
+r = redis.Redis(host=REDIS_HOST, port=6379, decode_responses=True)
+
+# LLM variables
+REPO_ID = "Qwen/Qwen2.5-3B-Instruct-GGUF"
+FILENAME = "qwen2.5-3b-instruct-q4_k_m.gguf"
+N_THREADS = 2
+MAX_TOKENS =  50
+model_path = hf_hub_download(repo_id = REPO_ID, filename=FILENAME)
+
+#textGen = pipeline("text-generation", model="Qwen/Qwen2.5-3B-Instruct")
+llm = Llama(model_path=model_path, n_threads=N_THREADS, verbose=False)
+
+base = [
+  {"role": "system", "content": ("Respond to the user's input in the speech style of Yoda from Star Wars"
+   "Give short cryptic, riddling or socratic answers"
+   "Use 'Hmm', 'yes' in your response")},
+  {"role": "user", "content": "Who am I?"},
+  {"role": "assistant", "content": "A seeker of answers, you are. Look inward, you must, to know yourself, hmm?"},
+  {"role": "user", "content": "Should I study or play games today?"},
+  {"role": "assistant", "content": "Tempting, the path of play is. Yet knowledge, once gained, fades never. Which future do you choose, yes?"},
+]
 
 while True:
   try:
@@ -27,14 +50,31 @@ while True:
 
     def on_msg(ch, method, properties, body):
       try:
+        # 1. Get text from user
         msg = json.loads(body.decode("utf-8"))
-        val = msg.get("value")
-        if val is not None:
+        input = msg.get("value")
+        
+        if input is not None:
+          # 2. forward to generator
+          message = base + [{"role": "user", "content": input}]
+          # rawOutput = textGen(messages, max_new_tokens=60)
+          # messages.pop() # to not accumulate queries.
+          # output = rawOutput[0]["generated_text"][-1]["content"]
+          rawOutput = llm.create_chat_completion(messages=message, max_tokens = MAX_TOKENS, temperature=0.75, repeat_penalty=1.15)
+          output = rawOutput["choices"][0]["message"]["content"].strip()
+          
+          # 3. write output to redis 'r'
+          msgID = msg.get("id", str(uuid.uuid4())) #get from Rabbit or generate
+          record = {"input": input, "output": output}
+          recordJSON = json.dumps(record)
+          
+          r.set(f"job:{msgID}", recordJSON)
           r.incr("total_processed", amount=1)
-          r.lpush("recent_values", val)
+          r.lpush("recent_values", msgID)
           r.ltrim("recent_values", 0, 99)
-          r.set("last_value", val)
-          print(f"Processed: {val}", flush=True)
+          r.set("last_value", msgID)
+          print(f"Processed: {msgID}", flush=True)
+          
       except Exception as e:
         print(f"ERR processing: {e}", file=sys.stderr, flush=True)
 
