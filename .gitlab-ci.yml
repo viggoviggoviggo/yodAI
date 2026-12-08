@@ -20,8 +20,8 @@ build-image:
     - TAG="${CI_COMMIT_TAG:-$CI_COMMIT_SHORT_SHA}"
 
     # Build with two always-present tags
-    - docker build --pull -t "$CI_REGISTRY_IMAGE/app:$TAG" -t "$CI_REGISTRY_IMAGE/app:$CI_COMMIT_REF_SLUG" hand-in-3/app/.
-    - docker build --pull -t "$CI_REGISTRY_IMAGE/worker:$TAG" -t "$CI_REGISTRY_IMAGE/worker:$CI_COMMIT_REF_SLUG" hand-in-3/worker/.
+    - docker build --pull -t "$CI_REGISTRY_IMAGE/app:$TAG" -t "$CI_REGISTRY_IMAGE/app:$CI_COMMIT_REF_SLUG" PROJECT-yodAI/app/.
+    - docker build --pull -t "$CI_REGISTRY_IMAGE/worker:$TAG" -t "$CI_REGISTRY_IMAGE/worker:$CI_COMMIT_REF_SLUG" PROJECT-yodAI/worker/.
 
     # Push them
     - docker push "$CI_REGISTRY_IMAGE/app:$TAG"
