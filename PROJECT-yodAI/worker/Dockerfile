@@ -6,8 +6,15 @@ WORKDIR /worker
 
 # Copy dependency file first (if you have requirements.txt)
 # This way Docker can cache dependency installation
+RUN apt-get update && apt-get install -y build-essential
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
+
+#installs the Qwen LLM for yoda generation
+RUN python -c "from huggingface_hub import hf_hub_download as d; d('Qwen/Qwen2.5-3B-Instruct-GGUF','qwen2.5-3b-instruct-q4_k_m.gguf')"
+
+#below line makes sure we dont check huggingface on pod startup, it sets huggingface offline and uses what we just installed above
+ENV HF_HUB_OFFLINE=1
 
 # Copy the rest of your application code
 COPY . .

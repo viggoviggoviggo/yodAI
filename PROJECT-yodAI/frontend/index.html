@@ -297,10 +297,10 @@ async function getFortune(message) {
   if (CONFIG.DEMO_MODE) {
     await sleep(1200);
     const replies = [
-      "The mists part, and I see a new path opening before you. Be patient; the sweetest fruit ripens last.",
-      "A letter, or perhaps a message, will arrive soon. It will bring news you have long awaited.",
-      "I sense a choice waiting for you. Trust the quiet voice within; it has not led you astray yet.",
-      "The cards whisper of change. Do not fear it, for it carries more gifts than burdens."
+      "Before you, a new path mists part. Patient be; sweetest fruit last ripens",
+      "Soon, letter or message arrives. Brings news awaited long you will.",
+      "Quiet voice within, trust it perhaps, hmm? Never yet, you astray led it has.",
+      "Whisper of change, the spirits do. Fear not, for many blessings it carry shall."
     ];
     return replies[Math.floor(Math.random() * replies.length)];
   }
@@ -310,8 +310,14 @@ async function getFortune(message) {
     body: JSON.stringify({ message })
   });
   if (!res.ok) throw new Error("Request failed: " + res.status);
-  const data = await res.json();
-  return data.reply;
+  const { id } = await res.json();
+
+  for (let i = 0; i < 60; i++){ //waits max 60 sec
+    const r = await fetch(`/api/prophecy/${id}`); //needed back quotes? normal '' no work :(
+    if (r.status == 200) return (await r.json()).reply;
+    await sleep(1000);
+  }
+  throw new Error("Timed out waiting for reply")
 }
 
 form.addEventListener("submit", async (e) => {
@@ -331,7 +337,7 @@ form.addEventListener("submit", async (e) => {
   } catch (err) {
     console.error(err);
     teller.classList.remove("thinking");
-    await speak("The spirits are silent at the moment. Please try again in a little while.");
+    await speak("Silent, at the moment the spirits are. Try again, in a while you shall, yes?");
   } finally {
     input.disabled = sendBtn.disabled = false;
     input.focus();

@@ -1,4 +1,4 @@
-import os, json, time
+import os, json, time, uuid
 from flask import Flask, request, jsonify
 import pika
 import redis
@@ -37,14 +37,25 @@ def submit():
   if message is None:
     return jsonify({"Error": "missing 'message'"}), 400
 
+  jobID = str(uuid.uuid4()) #to be able to retrieve messages async
   # Publish to RabbitMQ
   conn = get_rabbit_connection()
   ch = conn.channel()
   ch.queue_declare(queue="jobs", durable=False)
-  ch.basic_publish(exchange="", routing_key="jobs", body=message.encode("utf-8"))
+  ch.basic_publish(exchange="", routing_key="jobs", 
+                   #body=message.encode("utf-8"))
+                   body=json.dumps({"id": jobID, "value": message}).encode("utf-8"))
   conn.close()
 
-  return jsonify({"status": "queued", "reply": message})
+  return jsonify({"status": "queued", "id": jobID})
+
+@app.route("/api/prophecy/<jobID>", methods=["GET"])
+def reply(jobID):
+  r = get_redis()
+  reply = r.get(f"job:{jobID}")
+  if reply is None:
+    return jsonify({"status": "pending"}), 202
+  return jsonify({"status": "done", "reply": json.loads(reply)["output"]})
 
 @app.route("/api/stats", methods=["GET"])
 def stats():
