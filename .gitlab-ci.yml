@@ -7,7 +7,7 @@ variables:
 
 build-image:
   stage: build
-  tags: docker-executor
+  tags: [docker-executor]
   image: docker:24-cli
   services:
     - name: docker:24-dind
