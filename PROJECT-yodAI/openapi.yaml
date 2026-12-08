@@ -14,17 +14,12 @@ paths:
           application/json:
             schema:
               type: object
-              required: [about, location, days_from_now]
+              required: [message]
               properties:
-                about:
+                message:
                   type: string
-                location:
-                  type: string
-                days_from_now:
-                  type: integer
-                  minimum: 0
       responses:
-        '202':
+        '200':
           description: Job queued
           content:
             application/json:
@@ -47,7 +42,7 @@ paths:
           type: string
     get:
       summary: Get a prophecy by id
-      operationId: api.get_prophecy
+      operationId: api.reply
       responses:
         '200':
           description: The prophecy
@@ -56,17 +51,11 @@ paths:
               schema:
                 type: object
                 properties:
-                  id:
-                    type: string
                   status:
                     type: string
-                  headline:
+                  reply:
                     type: string
-                    nullable: true
-                  story:
-                    type: string
-                    nullable: true
-        '404':
+        '202':
           description: Prophecy not found
     delete:
       summary: Delete a prophecy by id
@@ -83,37 +72,6 @@ paths:
                     type: string
         '404':
           description: Prophecy not found
-
-  /api/prophecies:
-    get:
-      summary: Get recent prophecies
-      operationId: api.list_prophecies
-      responses:
-        '200':
-          description: List of recent prophecies
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                    status:
-                      type: string
-                    about:
-                      type: string
-                    location:
-                      type: string
-                    days_from_now:
-                      type: integer
-                    headline:
-                      type: string
-                      nullable: true
-                    story:
-                      type: string
-                      nullable: true
 
   /api/stats:
     get:
