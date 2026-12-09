@@ -86,22 +86,26 @@ Our application runs on a cluster in Openstack that we ourselves deployed, there
 
 Our application has 5 interacting microservices with one that stores data for the lifetime of the application:
 - Frontend with NGINX that handles the HTML file and acts as a reverse-proxy to the backend
+- App that handles API calls for sending questions and fortunes and getting stats. Communicates with RabbitMQ and Redis too
+- Worker that generates AI fortunes based on messages from RabbitMQ that users send in
+- RabbitMQ as a message-broker between the app, worker and Redis
+- Redis as a database for messages
 
 **The application has both a graphical frontend, i.e., a webpage, and an exposed API according to the OpenAPI specification.**
 
-TEXT
+The application has a graphical frontend and an exposed API.
 
 **There is a workload generator that is external to the Kubernetes cluster. The workload generator has an API, GUI or other means to dynamically change the workload, and it continuously reports uptime (successful requests) and latency.**
 
-TEXT
+There is an external workload generator which has a python tkinter GUI
 
 **All configuration parameters are external to the application and provided using ConfigMaps and Secrets.**
 
-TEXT
+There are ConfigMaps and Secrets that are external to the application. Secrets are used for the GitLab registry credentials and RabbitMQ credentials, ConfigMaps are used for the RabbitMQ host and Redis host.
 
 **The service is brought up and torn down using scripts only (deploy.sh and teardown.sh), i.e., no manual intervention is necessary.**
 
-TEXT
+There are deploy.sh and teardown.sh scripts for bringing up and tearing down the service. The only manual intervention is to have the user input their GitLab and RabbitMQ credentials. There is also a script for rolling out updates with rolling-update.sh.
 
 ## The twelve-factor app
 
