@@ -12,7 +12,7 @@ variables:
     - docker
   services:
     - name: docker:24-dind
-    command: ["--tls=false", "--mtu=1460"]
+      command: ["--tls=false", "--mtu=1460"]
   script:
    - set -eu
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
