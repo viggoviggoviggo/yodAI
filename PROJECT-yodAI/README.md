@@ -12,14 +12,13 @@ teller\" should look, act and write like Yoda from Star Wars.
 ## Diagram
 ```mermaid
 flowchart LR;
-    wg([Workload generator<br> Outside cluster]);
-    llm[LLM API<br> Outside cluster];
+    wg([↑ Scale Up/Down ↓ <br>Workload generator<br> Outside cluster]);
     subgraph k3s[K3s cluster on Openstack];
         ing[Ingress];
         frontend[Frontend<br/>nginx with Yoda]
-        app[App<br/>Flask]
+        app[↑ Scale Up/Down ↓ <br>App<br/>Flask]
         rabbit[[RabbitMQ<br> Message bus]]
-        wk[worker <br> LLM]
+        wk[↑ Scale Up/Down ↓ <br>worker <br> LLM]
         redis[(Redis)]
     end
 
@@ -28,7 +27,7 @@ flowchart LR;
     ing --> |HTTP /| frontend
     ing --> |HTTP /api| app
     app -.->|POST: add job| rabbit
-    rabbit <-.->|Consume jobs| wk
+    rabbit -.->|Consume jobs| wk
     wk -->|write result| redis
     app -->|GET: fetch info| redis
 
