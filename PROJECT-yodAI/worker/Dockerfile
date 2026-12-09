@@ -8,6 +8,7 @@ WORKDIR /worker
 # This way Docker can cache dependency installation
 RUN apt-get update && apt-get install -y build-essential
 COPY requirements.txt ./
+ENV CMAKE_ARGS="-DGGML_NATIVE=OFF"
 RUN pip install --no-cache-dir --force-reinstall -r requirements.txt
 
 #installs the Qwen LLM for yoda generation
