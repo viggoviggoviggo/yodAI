@@ -1,4 +1,4 @@
-# yodAI - Fortune teller
+# yodAI - Fortune teller on the cloud
 
 ## Description
 
@@ -7,6 +7,11 @@ specifically, the idea is to create a \"fortune teller\" using
 generative AI where a user can ask questions and have the AI give them
 predictive answers. An important specification is that the \"fortune
 teller\" should look, act and write like Yoda from Star Wars.
+
+<!-- This project is a cloud-native application for a \"fortune teller\" using
+generative AI where a user can ask questions and have the AI give them predictive answers. The \"fortune teller\" looks, acts and replies like Yoda from Star Wars. -->
+
+A user can write a question that is placed in a queue, an AI model running on a virtual machine then retrieves this and generates an answer that it sends back.
 
 
 ## Diagram
@@ -33,4 +38,105 @@ flowchart LR;
 
 ```
 
-Solid arrow: sync, dotted arrow: async, cylinder=datastore
+Figure 1: Solid arrow: sync, dotted arrow: async, cylinder=datastore
+
+## Time plan
+![alt text](figures/Timeplan.png) 
+Figure 2: Preliminary time plan in the form of a Gantt chart
+
+## Deployment
+The following deployment instructions assume that you have a running Kubernetes cluster with a set `KUBECONFIG`. 
+
+There are a few executable shell scripts that can be run to deploy and tear down the project. Before you execute any scripts, however, you need to add GitLab credentials to the file called `create-registry-secret.sh`. The file looks as following:
+
+```bash
+#!/bin/bash
+
+kubectl -n yodai create secret docker-registry gitlab-registry-credentials \
+	--docker-server=gitlab.control.lth.se:5050 \
+	--docker-username=<username> \
+	--docker-password=<password>
+```
+
+You simply need to add a valid Docker username and password. After this you also need to add an `.env` file. You can do this by creating the file based on `.env.example` where you need to add a username and password. `env.example` looks like this:
+
+```bash
+#!/bin/bash
+
+RABBIT_USER=<username>
+RABBIT_PASS=<long-random-password>
+```
+
+After this has been done you can set the project up on the cloud by writing `./deploy.sh`. When you want to bring it down you type `./teardown.sh` and press enter.
+
+## Passing requirements
+**A project plan is written before implementation starts (this hand-in). It includes OpenAPI specifications for each microservice and a high-level architecture diagram that outlines the microservices involved.**
+
+A project plan was turned in before implementation containing all the specified requirements.
+
+**The application runs on a Kubernetes cluster that you have deployed yourself on top of an IaaS.**
+
+Our application runs on a cluster in Openstack that we ourselves deployed, there is 1 bastion and 2 worker nodes like in hand-in 3. This is all done on top of an IaaS as we have access to hardware but configure other things ourselves.
+
+**The application consists of at least three microservices that interact.**
+
+**- At least one microservice uses a message bus for communication, e.g., RabbitMQ or Redis.**
+
+**- One microservice stores data for the lifetime of the application, e.g., Redis. You do not have to set up persistent storage that survives a complete crash.**
+
+Our application has 5 interacting microservices with one that stores data for the lifetime of the application:
+- Frontend with NGINX that handles the HTML file and acts as a reverse-proxy to the backend
+
+**The application has both a graphical frontend, i.e., a webpage, and an exposed API according to the OpenAPI specification.**
+
+TEXT
+
+**There is a workload generator that is external to the Kubernetes cluster. The workload generator has an API, GUI or other means to dynamically change the workload, and it continuously reports uptime (successful requests) and latency.**
+
+TEXT
+
+**All configuration parameters are external to the application and provided using ConfigMaps and Secrets.**
+
+TEXT
+
+**The service is brought up and torn down using scripts only (deploy.sh and teardown.sh), i.e., no manual intervention is necessary.**
+
+TEXT
+
+## The twelve-factor app
+
+1. **Codebase**
+TEXT
+
+2. **Dependencies**
+TEXT
+
+3. **Config**
+TEXT
+
+4. **Backing services**
+TEXT
+
+5. **Build, release, run**
+TEXT
+
+6. **Processes**
+TEXT
+
+7. **Port binding**
+TEXT
+
+8. **Concurrency**
+TEXT
+
+9. **Disposability**
+TEXT
+
+10. **Dev/prod clarity**
+TEXT
+
+11. **Logs**
+TEXT
+
+12. **Admin processes**
+TEXT
