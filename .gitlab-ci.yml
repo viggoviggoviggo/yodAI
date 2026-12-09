@@ -8,8 +8,7 @@ variables:
 .build-component:
   stage: build
   image: docker:24-cli
-  tags:
-    - docker
+  tags: [docker-executor]
   services:
     - name: docker:24-dind
       command: ["--tls=false", "--mtu=1460"]
