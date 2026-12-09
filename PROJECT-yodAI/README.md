@@ -105,38 +105,38 @@ TEXT
 
 ## The twelve-factor app
 
-1. **Codebase**
+1. **Codebase** <br>
+We have one single shared code base on gitlab, connected by a CI/CD that builds frontend, app and worker into images.
+
+2. **Dependencies** <br>
+All dependencies are handled in each respective Dockerimage used by the CI/CD. 
+
+3. **Config** <br>
+Our secrets and credentials are passed through .env (not git tracked), so it's not hardcoded. Exception: create-registry-secret.sh which has two lines of 'from-literal' which uses the private gitlab registry token. 
+
+4. **Backing services** <br>
+UNFINISHED
+
+5. **Build, release, run** <br>
+TEXT 
+
+6. **Processes** <br>
 TEXT
 
-2. **Dependencies**
+7. **Port binding** <br>
 TEXT
 
-3. **Config**
-TEXT
+8. **Concurrency** <br>
+We auto-scale the app and worker during up-time to handle increased workload. 
 
-4. **Backing services**
-TEXT
+9. **Disposability** <br>
+UNFINISHED
 
-5. **Build, release, run**
-TEXT
+10. **Dev/prod clarity** <br>
+We use the same images in both development and production. 
 
-6. **Processes**
-TEXT
+11. **Logs** <br>
+UNFINISHED
 
-7. **Port binding**
-TEXT
-
-8. **Concurrency**
-TEXT
-
-9. **Disposability**
-TEXT
-
-10. **Dev/prod clarity**
-TEXT
-
-11. **Logs**
-TEXT
-
-12. **Admin processes**
+12. **Admin processes** <br>
 TEXT
