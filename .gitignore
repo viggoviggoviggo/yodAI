@@ -3,10 +3,14 @@
 **/*.swp
 **/.schemathesis/
 **/__pycache__/
+**/.DS_Store
+**/*_bck
 
 ### Sensitives
 **/*k3s.yaml*
 **/frtn90-69-openrc.sh
+**/.env
+
 
 ### Tear down kubernetes after course
 **/clean_all.yaml
