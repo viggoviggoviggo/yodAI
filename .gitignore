@@ -10,7 +10,7 @@
 **/*k3s.yaml*
 **/frtn90-69-openrc.sh
 **/.env
-
+**/create-secrets.sh
 
 ### Tear down kubernetes after course
 **/clean_all.yaml
