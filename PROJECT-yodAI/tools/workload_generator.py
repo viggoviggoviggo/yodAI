@@ -8,7 +8,7 @@ import requests
 import threading
 import tkinter as tk
 
-URL = "http://129.192.71.104:30079"
+URL = "http://129.192.71.104:30078"
 
 questions = ["What is the meaning of life?", "Will I die alone?", "Should I drink another Nocco?"]
 
@@ -39,22 +39,22 @@ class WorkloadGenerator:
         latency = time.perf_counter() - start_time
         self.record(response.status_code < 400)
         
-    def run(self):
-        while True:
-            # try:
-            self.post()
+    # def run(self):
+    #     while True:
+    #         # try:
+    #         self.post()
             
 
-def main():
-    threads = []
-    for _ in range(10):
-        generator = WorkloadGenerator()
-        t = threading.Thread(target=generator.run())
-        t.daemon = True
-        t.start()
-        threads.append(t)
-    for t in threads:
-        t.join()
+# def main():
+#     threads = []
+#     for _ in range(10):
+#         generator = WorkloadGenerator()
+#         t = threading.Thread(target=generator.run())
+#         t.daemon = True
+#         t.start()
+#         threads.append(t)
+#     for t in threads:
+#         t.join()
 
 
 THREADS = 10
@@ -129,7 +129,6 @@ class Frontend:
         self.values["Max latency (ms)"].config(text=f"{highest:.1f}")
  
         self.root.after(500, self.refresh)
- 
  
 if __name__ == "__main__":
     root = tk.Tk()
