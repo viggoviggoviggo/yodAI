@@ -1,13 +1,13 @@
 openapi: 3.0.0
 info:
   title: Yoda Fortune Teller API
-  version: "1.0"
+  version: "1.1"
 
 paths:
-  /api/prophecy:
+  /api/submit:
     post:
       summary: Request a new prophecy
-      operationId: api.create_prophecy
+      operationId: api.submit
       requestBody:
         required: true
         content:
@@ -26,12 +26,12 @@ paths:
               schema:
                 type: object
                 properties:
-                  id:
-                    type: string
                   status:
                     type: string
+                  id:
+                    type: string
         '400':
-          description: Invalid input
+          description: Missing message (input)
 
   /api/prophecy/{id}:
     parameters:
@@ -56,10 +56,10 @@ paths:
                   reply:
                     type: string
         '202':
-          description: Prophecy not found
+          description: Prophecy not ready
     delete:
       summary: Delete a prophecy by id
-      operationId: api.delete_prophecy
+      operationId: api.delete
       responses:
         '200':
           description: Deleted
@@ -84,4 +84,10 @@ paths:
             application/json:
               schema:
                 type: object
-                additionalProperties: true
+                properties:
+                  total_processed:
+                    type: int
+                  last_value:
+                    type: any
+                  recent:
+                    type: any

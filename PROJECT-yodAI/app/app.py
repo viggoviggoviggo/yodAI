@@ -57,6 +57,15 @@ def reply(jobID):
     return jsonify({"status": "pending"}), 202
   return jsonify({"status": "done", "reply": json.loads(reply)["output"]})
 
+@app.route("/api/prophecy/<jobID>", methods=["DELETE"])
+def delete(jobID):
+  r = get_redis()
+  something = r.getdel(f"job:{jobID}")
+  if something is None:
+    return jsonify({"error": "ID not found"}), 404
+     
+  return jsonify({"status": "done"})
+
 @app.route("/api/stats", methods=["GET"])
 def stats():
   r = get_redis()
