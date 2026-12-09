@@ -6,8 +6,8 @@ variables:
   DOCKER_DRIVER: overlay2
 
 .build-component:
-  stage:build
-  image:docker:24-cli
+  stage: build
+  image: docker:24-cli
   tags:
     - docker
   services:
