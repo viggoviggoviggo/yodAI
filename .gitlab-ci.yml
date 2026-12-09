@@ -5,36 +5,62 @@ variables:
   DOCKER_TLS_CERTDIR: ""
   DOCKER_DRIVER: overlay2
 
-build-image:
-  stage: build
-  tags: [docker-executor]
-  image: docker:24-cli
+.build-component:
+  stage:build
+  image:docker:24-cli
+  tags:
+    - docker
   services:
     - name: docker:24-dind
-      command: ["--tls=false", "--mtu=1460"]
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-    - if: '$CI_COMMIT_TAG'
+    command: ["--tls=false", "--mtu=1460"]
   script:
-    - set -eu
+   - set -eu
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     - TAG="${CI_COMMIT_TAG:-$CI_COMMIT_SHORT_SHA}"
-
     # Build with two always-present tags
-    - docker build --pull -t "$CI_REGISTRY_IMAGE/app:$TAG" -t "$CI_REGISTRY_IMAGE/app:$CI_COMMIT_REF_SLUG" PROJECT-yodAI/app/.
-    - docker build --pull -t "$CI_REGISTRY_IMAGE/worker:$TAG" -t "$CI_REGISTRY_IMAGE/worker:$CI_COMMIT_REF_SLUG" PROJECT-yodAI/worker/.
+    - docker build --pull -t "$CI_REGISTRY_IMAGE/${COMPONENT}:$TAG" -t "$CI_REGISTRY_IMAGE/${COMPONENT}:$CI_COMMIT_REF_SLUG" PROJECT-yodAI/${COMPONENT}/.
 
     # Push them
-    - docker push "$CI_REGISTRY_IMAGE/app:$TAG"
-    - docker push "$CI_REGISTRY_IMAGE/worker:$TAG"
-    - docker push "$CI_REGISTRY_IMAGE/app:$CI_COMMIT_REF_SLUG"
-    - docker push "$CI_REGISTRY_IMAGE/worker:$CI_COMMIT_REF_SLUG"
+    - docker push "$CI_REGISTRY_IMAGE/${COMPONENT}:$TAG"
+    - docker push "$CI_REGISTRY_IMAGE/${COMPONENT}:$CI_COMMIT_REF_SLUG"
 
     # Add/push :latest only on the default branch
     - |
       if [ "${CI_COMMIT_BRANCH:-}" = "${CI_DEFAULT_BRANCH:-}" ]; then
-        docker tag "$CI_REGISTRY_IMAGE/app:$TAG" "$CI_REGISTRY_IMAGE/app:latest"
-        docker tag "$CI_REGISTRY_IMAGE/worker:$TAG" "$CI_REGISTRY_IMAGE/worker:latest"
-        docker push "$CI_REGISTRY_IMAGE/app:latest"
-        docker push "$CI_REGISTRY_IMAGE/worker:latest"
+        docker tag "$CI_REGISTRY_IMAGE/${COMPONENT}:$TAG" "$CI_REGISTRY_IMAGE/${COMPONENT}:latest"
+        docker push "$CI_REGISTRY_IMAGE/${COMPONENT}:latest"
       fi
+
+build-app:
+  extends: .build-component
+  variables:
+    COMPONENT: app
+  rules:
+    - if: '$CI_COMMIT_TAG'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes:
+        - PROJECT-yodAI/app/**/* 
+        - .gitlab-ci.yml
+
+build-worker:
+  extends: .build-component
+  variables:
+    COMPONENT: worker
+  rules:
+    - if: '$CI_COMMIT_TAG'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes:
+        - PROJECT-yodAI/worker/**/* 
+        - .gitlab-ci.yml
+
+
+build-frontend:
+  extends: .build-component
+  variables:
+    COMPONENT: frontend
+  rules:
+    - if: '$CI_COMMIT_TAG'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes:
+        - PROJECT-yodAI/frontend/**/* 
+        - .gitlab-ci.yml
