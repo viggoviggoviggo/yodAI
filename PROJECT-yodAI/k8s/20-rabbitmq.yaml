@@ -17,12 +17,12 @@ spec:
       - name: rabbitmq
         image: rabbitmq:3
         env:
-        - name: RABBIT_USER
+        - name: RABBITMQ_DEFAULT_USER
           valueFrom:
             secretKeyRef:
               name: rabbitmq-credentials
               key: RABBIT_USER
-        - name: RABBIT_PASS
+        - name: RABBITMQ_DEFAULT_PASS 
           valueFrom:
             secretKeyRef:
               name: rabbitmq-credentials
