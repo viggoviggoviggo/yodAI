@@ -54,8 +54,8 @@ def reply(jobID):
   r = get_redis()
   reply = r.get(f"job:{jobID}")
   if reply is None:
-    return jsonify({"status": "pending"}), 202
-  return jsonify({"status": "done", "reply": json.loads(reply)["output"]})
+    return jsonify({"status": "not available"}), 202
+  return jsonify({"status": "done", "input": json.loads(reply)["input"],"reply": json.loads(reply)["output"]})
 
 @app.route("/api/prophecy/<jobID>", methods=["DELETE"])
 def delete(jobID):
@@ -71,8 +71,10 @@ def stats():
   r = get_redis()
   total = int(r.get("total_processed") or 0)
   last = r.get("last_value")
+  lastinput = json.loads(r.get(f"job:{last}"))["input"]
+  lastoutput = json.loads(r.get(f"job:{last}"))["output"]
   recent = r.lrange("recent_values", 0, 9)  # latest 10
-  return jsonify({"total_processed": total, "last_value": last, "recent": recent})
+  return jsonify({"total_processed": total, "last_ID": last, "last_input": lastinput, "last_output": lastoutput, "recent_IDs": recent})
 
 # @app.route("/", methods=["GET"])
 # def root():
