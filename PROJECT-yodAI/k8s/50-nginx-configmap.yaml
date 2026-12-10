@@ -10,7 +10,7 @@ data:
     http {
       server {
         listen 80;
-	root /usr/share/nginx/html;
+        root /usr/share/nginx/html;
         index index.html;
         location / {
           try_files $uri /index.html;

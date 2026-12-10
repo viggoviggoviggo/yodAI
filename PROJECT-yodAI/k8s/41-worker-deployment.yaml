@@ -30,6 +30,12 @@ spec:
             secretKeyRef:
               name: rabbitmq-credentials
               key: RABBIT_PASS
+        resources:
+          requests:
+            cpu: "2500m"
+            memory: "8Gi"
+          limits:
+            memory: "12Gi"
       imagePullSecrets:
         - name: gitlab-registry-credentials
 ---

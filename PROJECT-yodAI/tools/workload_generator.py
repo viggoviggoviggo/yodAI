@@ -8,7 +8,8 @@ import requests
 import threading
 import tkinter as tk
 
-URL = "http://129.192.71.104:30078"
+submit_URL = "http://129.192.71.104:30078/api/submit"
+get_URL = "http://129.192.71.104:30078/api/prophecy"
 
 questions = ["What is the meaning of life?", "Will I die alone?", "Should I drink another Nocco?"]
 
@@ -34,31 +35,22 @@ class WorkloadGenerator:
     def post(self):
         question = random.choice(questions)
         message = {"message": question}
-        start_time = time.perf_counter()
-        response = requests.post(URL, json=message)
-        latency = time.perf_counter() - start_time
-        self.record(response.status_code < 400)
-        
-    # def run(self):
-    #     while True:
-    #         # try:
-    #         self.post()
-            
-
-# def main():
-#     threads = []
-#     for _ in range(10):
-#         generator = WorkloadGenerator()
-#         t = threading.Thread(target=generator.run())
-#         t.daemon = True
-#         t.start()
-#         threads.append(t)
-#     for t in threads:
-#         t.join()
-
+        response = requests.post(submit_URL, json=message)
+        job_id = response.json().get("id")
+        answer_URL = f"{get_URL}/{job_id}"
+        answer = requests.get(answer_URL)
+        sleeps = 0
+        while answer.status_code == 202 and sleeps < 20:
+            time.sleep(1)
+            answer = requests.get(answer_URL)
+            sleeps += 1
+        timeout = sleeps < 20
+        if timeout:
+            reply = answer.json().get("reply")
+            print(reply)
+        self.record(timeout)
 
 THREADS = 10
- 
  
 class Frontend:
     def __init__(self, root):
