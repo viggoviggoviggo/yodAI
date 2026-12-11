@@ -19,18 +19,16 @@ A user can write a question that is placed in a queue, an AI model running on a 
 flowchart LR;
     wg([↑ Scale Up/Down ↓ <br>Workload generator<br> Outside cluster]);
     subgraph k3s[K3s cluster on Openstack];
-        ing[Ingress];
-        frontend[Frontend<br/>nginx with Yoda]
+        nginx[Reverse proxy, nginx<br> Frontend YodAI];
         app[↑ Scale Up/Down ↓ <br>App<br/>Flask]
         rabbit[[RabbitMQ<br> Message bus]]
         wk[↑ Scale Up/Down ↓ <br>worker <br> LLM]
         redis[(Redis)]
     end
 
-    User([User on browser]) --> |HTTP| ing
-    wg --> |HTTP| ing
-    ing --> |HTTP /| frontend
-    ing --> |HTTP /api| app
+    User([User on browser]) --> |HTTP / & /api/| nginx
+    wg --> |HTTP /api| nginx
+    nginx --> |HTTP /api| app
     app -.->|POST: add job| rabbit
     rabbit -.->|Consume jobs| wk
     wk -->|write result| redis
