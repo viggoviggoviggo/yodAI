@@ -3,7 +3,13 @@
 #safety
 if [ "$#" -ne 3 ] || [ "$1" == "help" ] || [ "$1" == "h" ]; then
 	echo "Usage: bash rolling-update.sh <app-tag> <worker-tag> <frontend-tag>"
-	echo "Use 8char short SHA commit of image"
+	echo -e "Use 8char short SHA commit of image.\n\t Run 'bash check_sha.sh'"
+	echo -e "\nAlternative: bash rollingupdate.sh undo\t\t <<Will undo previous rollout"
+	exit 1
+fi
+
+if [ "$1" == "undo" ]; then
+	kubectl rollout undo
 	exit 1
 fi 
 echo "Pls no happen"
