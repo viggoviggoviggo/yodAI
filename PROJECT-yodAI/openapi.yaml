@@ -53,10 +53,12 @@ paths:
                 properties:
                   status:
                     type: string
+                  input:
+                    type: string
                   reply:
                     type: string
         '202':
-          description: Prophecy not ready
+          description: Prophecy not available
     delete:
       summary: Delete a prophecy by id
       operationId: api.delete
@@ -71,7 +73,7 @@ paths:
                   status:
                     type: string
         '404':
-          description: Prophecy not found
+          description: Prophecy not found by given ID
 
   /api/stats:
     get:
@@ -86,8 +88,14 @@ paths:
                 type: object
                 properties:
                   total_processed:
-                    type: int
-                  last_value:
-                    type: any
-                  recent:
-                    type: any
+                    type: integer
+                  last_ID:
+                    type: string
+                  last_input:
+                    type: string
+                  last_output:
+                    type: string
+                  recent_IDs:
+                    type: array
+                    items: 
+                      type: string
