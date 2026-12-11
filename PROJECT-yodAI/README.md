@@ -114,31 +114,32 @@ We have one single shared code base on gitlab, connected by a CI/CD that builds 
 All dependencies are handled in each respective Dockerimage used by the CI/CD. 
 
 3. **Config** <br>
-Our secrets and credentials are passed through .env (not git tracked), so it's not hardcoded. Exception: create-registry-secret.sh which has two lines of 'from-literal' which uses the private gitlab registry token. 
+Our secrets and credentials are passed through .env (not git tracked), so it's not hardcoded. Exception: create-registry-secret.sh which has two lines of 'from-literal' which uses the private gitlab registry token. This is according to the template given in handin-3B, though. 
 
 4. **Backing services** <br>
-UNFINISHED
+Redis (our database) and RabbitMQ (our queue) are run separately as deployments. Only reached by app and worker through hostname and credentials set as environment variables, meaning the 'backing services' can be switched without having to modify the code.. 
 
 5. **Build, release, run** <br>
-TEXT 
+Build done by CI/CD on push to concerned folders (app,worker,frontend), release done by running rolling-update.sh script with tag from build. Runs on our Kubernetes cluster using pods.  
 
 6. **Processes** <br>
-TEXT
+Our app and workers have no state across requests, and all pods except Redis** can be replaced as results are saved in the Redis database. <br>
+**Redis exception: According to hand-in 3 we only needed to handle: "stores data for the lifetime of the application", "You do not have to set up persistent storage that survives a complete crash.". <br>
 
 7. **Port binding** <br>
-TEXT
+Each services has it's own port listening, like nginx at 80 and flask at 5000, and our frontend at 30078. Exposed inside the cluster run on kubernetes, but accessed externally by applied NodePort.
 
 8. **Concurrency** <br>
-We auto-scale the app and worker during up-time to handle increased workload. 
+We auto-scale the app and worker horizontally during up-time to handle increased workload. 
 
 9. **Disposability** <br>
-UNFINISHED
+Since everything is saved through redis the state is not lost. A killed pod brings up another, and can continue from where the last left off (exception Redis pod, see point 6). Uses images, so no downloads are done on the Pod, other than downloading the image itself from gitlab and loading the LLM into RAM from the image on the worker pod for faster execution when up. 
 
 10. **Dev/prod clarity** <br>
 We use the same images in both development and production. 
 
 11. **Logs** <br>
-UNFINISHED
+Our app and worker prints to stderr and stdout, not to files. We can read these logs with 'kubernetes -n [namespace] logs deployment/[e.g: worker]'
 
 12. **Admin processes** <br>
-TEXT
+Made the bare-minimum admin scripts templated by hand-in-3 (deploy, teardown, rollout etc), and added some additional Quality of Life scripts for our own peace of mind. 
