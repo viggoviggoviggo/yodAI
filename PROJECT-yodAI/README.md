@@ -134,6 +134,7 @@ We auto-scale the app and worker horizontally during up-time to handle increased
 
 9. **Disposability** <br>
 Since everything is saved through redis the state is not lost. A killed pod brings up another, and can continue from where the last left off (exception Redis pod, see point 6). Uses images, so no downloads are done on the Pod, other than downloading the image itself from gitlab and loading the LLM into RAM from the image on the worker pod for faster execution when up. 
+Exception: an already consumed job, but not finished, is lost if the worker is killed before it writes to redis. 
 
 10. **Dev/prod clarity** <br>
 We use the same images in both development and production. 
