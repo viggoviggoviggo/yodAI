@@ -4,7 +4,7 @@ metadata:
   name: nginx
   namespace: yodai
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: nginx
@@ -13,6 +13,12 @@ spec:
       labels:
         app: nginx
     spec:
+      topologySpreadConstraints: # from canvas
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels: {app: nginx}
       imagePullSecrets:
         - name: gitlab-registry-credentials
       containers:

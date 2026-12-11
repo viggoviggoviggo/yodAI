@@ -13,6 +13,12 @@ spec:
       labels:
         app: app
     spec:
+      topologySpreadConstraints: # from canvas
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels: {app: app}
       containers:
       - name: app
         image: gitlab.control.lth.se:5050/regler/frtn90/2026/agroup69/app

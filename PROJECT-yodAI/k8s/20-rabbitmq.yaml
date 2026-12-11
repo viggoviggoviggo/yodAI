@@ -13,6 +13,8 @@ spec:
       labels:
         app: rabbitmq
     spec:
+      nodeSelector:
+        node-role.kubernetes.io/control-plane: "true"
       containers:
       - name: rabbitmq
         image: rabbitmq:3

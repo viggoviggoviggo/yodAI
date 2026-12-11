@@ -13,6 +13,21 @@ spec:
       labels:
         app: worker
     spec:
+      topologySpreadConstraints: # from canvas
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels: {app: worker}
+      tolerations:
+      - key: "node.kubernetes.io/unreachable"
+        operator: "Exists"
+        effect: "NoExecute"
+        tolerationSeconds: 30
+      - key: "node.kubernetes.io/not-ready"
+        operator: "Exists"
+        effect: "NoExecute"
+        tolerationSeconds: 30
       containers:
       - name: worker
         image: gitlab.control.lth.se:5050/regler/frtn90/2026/agroup69/worker
