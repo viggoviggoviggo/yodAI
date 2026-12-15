@@ -1,5 +1,7 @@
 # yodAI - Fortune teller on the cloud
 
+Floating IP: http://129.192.71.104:30078/
+
 ## Description
 
 The aim of this project is to implement a cloud-native application. More
