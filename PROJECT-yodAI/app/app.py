@@ -62,7 +62,7 @@ def delete(jobID):
   r = get_redis()
   something = r.getdel(f"job:{jobID}")
   if something is None:
-    return jsonify({"error": "ID not found"}), 404
+    return jsonify({"error": "ID not found that sux"}), 404
      
   return jsonify({"status": "done"})
 
@@ -78,7 +78,7 @@ def stats():
 
 # @app.route("/", methods=["GET"])
 # def root():
-#   return jsonify({"ok": True, "msg": "NGINX -> App -> MQ -> Worker -> Redis HELLO CHANGE"})
+#   return jsonify({"ok": True, "msg": "NGINX -> App -> MQ -> Worker -> Redis"})
 
 @app.route("/", methods=["GET"])
 def root():
