@@ -78,7 +78,7 @@ def stats():
 
 # @app.route("/", methods=["GET"])
 # def root():
-#   return jsonify({"ok": True, "msg": "NGINX -> App -> MQ -> Worker -> Redis demo will be rolled back"})
+#   return jsonify({"ok": True, "msg": "NGINX -> App -> MQ -> Worker -> Redis HELLO CHANGE"})
 
 @app.route("/", methods=["GET"])
 def root():
