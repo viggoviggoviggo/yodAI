@@ -19,6 +19,15 @@ spec:
         whenUnsatisfiable: ScheduleAnyway
         labelSelector:
           matchLabels: {app: app}
+      tolerations:
+      - key: "node.kubernetes.io/unreachable"
+        operator: "Exists"
+        effect: "NoExecute"
+        tolerationSeconds: 30
+      - key: "node.kubernetes.io/not-ready"
+        operator: "Exists"
+        effect: "NoExecute"
+        tolerationSeconds: 30
       containers:
       - name: app
         image: gitlab.control.lth.se:5050/regler/frtn90/2026/agroup69/app
