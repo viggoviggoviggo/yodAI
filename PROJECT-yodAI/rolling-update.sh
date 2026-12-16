@@ -12,8 +12,6 @@ if [ "$1" == "undo" ]; then
 	kubectl rollout undo
 	exit 1
 fi 
-echo "Pls no happen"
-
 
 #Note: we push to /frontend registry, but the actual deployment name is nginx
 REGISTRY=gitlab.control.lth.se:5050/regler/frtn90/2026/agroup69
